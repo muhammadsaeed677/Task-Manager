@@ -28,7 +28,17 @@ app.use(
 
 app.use(express.json());
 
-// Routes
+// Root route
+app.get('/', (req, res) => {
+  res.json({ 
+    message: 'Task Manager API is running!',
+    status: 'OK',
+    version: '1.0.0',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/tasks', taskRoutes);
@@ -37,5 +47,16 @@ app.use('/api/reports', reportRoutes);
 // Static folder
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// ❗ Export as serverless function for Vercel
-module.exports.handler = serverless(app);
+// Health check route
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'OK', database: mongoose.connection.readyState === 1 ? 'Connected' : 'Disconnected' });
+});
+
+// ✅ FOR VERCEL: Use serverless export
+module.exports = app;
+
+// ❌ REMOVE THIS: Don't start server on Vercel
+// const PORT = process.env.PORT || 5000;
+// app.listen(PORT, () => {
+//   console.log(`Server running on port ${PORT}`);
+// });
